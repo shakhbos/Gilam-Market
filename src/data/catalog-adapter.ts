@@ -216,13 +216,13 @@ export function enrichWithGroupDetail(
       swatch: c.colorFamilySwatch || "#CCCCCC",
       colors: [],
     };
-    (family.colors as { id: string; title: string; image: string; sizes: { label: string; qrBaseId: string }[] }[]).push({
+    (family.colors as { id: string; title: string; image: string; sizes: { label: string; qrBaseId: string; count: number }[] }[]).push({
       id: c.id,
       title: c.title,
       image: imageUrl(c.imgPath),
       sizes: c.sizes
         .filter((s) => s.qrBaseId)
-        .map((s) => ({ label: formatSize(s), qrBaseId: s.qrBaseId as string })),
+        .map((s) => ({ label: formatSize(s), qrBaseId: s.qrBaseId as string, count: Number(s.count) || 0 })),
     });
     familyMap.set(c.colorFamilyId, family);
   }
@@ -235,8 +235,17 @@ export function enrichWithGroupDetail(
     colorFamilies: colorFamilies.length ? colorFamilies : undefined,
   };
 
+  const sizeCounts: Record<string, number> = {};
+  for (const c of detail.colors) {
+    for (const s of c.sizes) {
+      const label = formatSize(s);
+      sizeCounts[label] = (sizeCounts[label] || 0) + (Number(s.count) || 0);
+    }
+  }
+
   const enrichedCollection: CatalogCollection = {
     ...collection,
+    sizeCounts,
     description: splitDescription(detail.collection?.description),
     detailSpecs: buildDetailSpecs(
       { country: detail.collection?.originCountry ?? null, factory: detail.collection?.originFactory ?? null },

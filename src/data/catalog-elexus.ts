@@ -80,7 +80,7 @@ export type CatalogColorFamily = {
     image: string;
     /** `qrBaseId` — aynan shu (rang, o'lcham) juftligiga mos haqiqiy QrBase.id,
      * savatga qo'shishda buyurtma item'i uchun ishlatiladi. */
-    sizes: readonly { label: string; qrBaseId: string }[];
+    sizes: readonly { label: string; qrBaseId: string; count: number }[];
   }[];
 };
 
@@ -109,6 +109,9 @@ export type CatalogCollection = {
   /** "Количество" tanlagichi (CatalogQuantityPicker) uchun — backend'dan
    * shu mahsulot uchun ruxsat etilgan maksimal miqdor (1..maxQuantity). */
   maxQuantity: number;
+  /** Detal sahifasida: o'lcham yorlig'i → barcha ranglardagi mavjud soni yig'indisi
+   * (rang aniqlanmaganda "Количество" shu o'lchamga qarab chegaralanadi). */
+  sizeCounts?: Readonly<Record<string, number>>;
   products: readonly CatalogProductVariant[];
 };
 

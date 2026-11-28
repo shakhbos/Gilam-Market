@@ -18,6 +18,8 @@ export type ApiCatalogSize = {
   /** Faqat rang-darajasidagi `ApiGroupDetailColor.sizes`da bor — aynan shu
    * (rang, o'lcham) juftligiga mos haqiqiy `QrBase.id` (buyurtma uchun kerak). */
   qrBaseId?: string;
+  /** Faqat rang-darajasida — shu (rang, o'lcham)ning barcha filiallardagi mavjud soni. */
+  count?: number;
 };
 
 export type ApiCatalogGroup = {

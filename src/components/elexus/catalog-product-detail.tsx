@@ -33,7 +33,7 @@ function isVideoUrl(src: string): boolean {
 function findColorForImage(
   product: CatalogProductVariant,
   image: string,
-): { sizes: readonly { label: string; qrBaseId: string }[] } | undefined {
+): { sizes: readonly { label: string; qrBaseId: string; count: number }[] } | undefined {
   for (const family of product.colorFamilies ?? []) {
     const match = family.colors.find((c) => c.image === image);
     if (match) return match;
@@ -257,7 +257,20 @@ export default function CatalogProductDetail({
   // Savatga qo'shishda kerak bo'ladigan haqiqiy QrBase.id — faqat rang
   // aniqlangan bo'lsa mavjud (odatdagi holat, chunki birinchi rang default
   // aktiv — qarang yuqoridagi internalActiveImage boshlang'ich qiymati).
-  const selectedQrBaseId = activeColor?.sizes.find((s) => s.label === selectedSize)?.qrBaseId;
+  const selectedColorSize = activeColor?.sizes.find((s) => s.label === selectedSize);
+  const selectedQrBaseId = selectedColorSize?.qrBaseId;
+  // "Количество" — faol o'lchamning o'z mavjud soni (rang+o'lcham), aks holda
+  // guruhning umumiy soni (eski API javobi yoki rang aniqlanmagan holat).
+  const sizeTotal = collection.sizeCounts?.[selectedSize] ?? 0;
+  const maxQuantity =
+    selectedColorSize && selectedColorSize.count > 0
+      ? selectedColorSize.count
+      : sizeTotal > 0
+        ? sizeTotal
+        : collection.maxQuantity;
+  useEffect(() => {
+    if (quantity > maxQuantity) setQuantity(Math.max(1, maxQuantity));
+  }, [maxQuantity, quantity]);
   useEffect(() => {
     if (!effectiveSizes.includes(selectedSize)) {
       setSelectedSize(effectiveSizes[0]);
@@ -278,7 +291,7 @@ export default function CatalogProductDetail({
         size: selectedSize,
         qrBaseId: selectedQrBaseId,
         pricePerUnit: totalPrice,
-        maxQuantity: collection.maxQuantity,
+        maxQuantity,
         quantity,
         title: product.modelTitle,
         image: product.image,
@@ -326,7 +339,7 @@ export default function CatalogProductDetail({
     <div className="max-w-[562px]">
       <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-4">
         <CatalogSizePicker sizes={effectiveSizes} value={selectedSize} onChange={setSelectedSize} />
-        <CatalogQuantityPicker max={collection.maxQuantity} value={quantity} onChange={setQuantity} />
+        <CatalogQuantityPicker max={maxQuantity} value={quantity} onChange={setQuantity} />
       </div>
 
       <button
