@@ -38,7 +38,8 @@ function findColorForImage(
     const match = family.colors.find((c) => c.image === image);
     if (match) return match;
   }
-  return undefined;
+  // Rang-guruhiga bog'lanmagan ranglar (masalan Afra) — galereya rasmidan topiladi.
+  return product.colors?.find((c) => c.image === image);
 }
 
 /** Rang doira tugmalari ustidagi label — elexus komponentlari hozircha

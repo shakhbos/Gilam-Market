@@ -208,6 +208,17 @@ export function enrichWithGroupDetail(
   // Rang-guruh (ColorFamily) bo'yicha guruhlash — familysiz yoki rasmsiz
   // rang picker'da ko'rsatilmaydi (gallery/hero uchun esa hali ishlatiladi,
   // yuqorida). Har bir rangning o'z `sizes`i ham shu yerda formatlanadi.
+  const allColors = detail.colors
+    .filter((c) => c.imgPath)
+    .map((c) => ({
+      id: c.id,
+      title: c.title,
+      image: imageUrl(c.imgPath),
+      sizes: c.sizes
+        .filter((s) => s.qrBaseId)
+        .map((s) => ({ label: formatSize(s), qrBaseId: s.qrBaseId as string, count: Number(s.count) || 0 })),
+    }));
+
   const familyMap = new Map<string, CatalogColorFamily>();
   for (const c of detail.colors) {
     if (!c.imgPath || !c.colorFamilyId) continue;
@@ -233,6 +244,7 @@ export function enrichWithGroupDetail(
     image: heroImage || product.image,
     gallery: gallery.length ? gallery : product.gallery,
     colorFamilies: colorFamilies.length ? colorFamilies : undefined,
+    colors: allColors.length ? allColors : undefined,
   };
 
   const sizeCounts: Record<string, number> = {};

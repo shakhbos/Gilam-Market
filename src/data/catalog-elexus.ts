@@ -68,6 +68,9 @@ export type CatalogProductVariant = {
    * sahifasida yo'q (2026-10-08).
    */
   colorFamilies?: readonly CatalogColorFamily[];
+  /** Rasmi bor HAMMA ranglar (rang-guruhiga bog'lanmaganlari ham) — galereyadan
+   * rasm bosilganda shu rangning o'z o'lchamlari/soni topiladi. */
+  colors?: readonly CatalogColorFamily["colors"][number][];
 };
 
 export type CatalogColorFamily = {
