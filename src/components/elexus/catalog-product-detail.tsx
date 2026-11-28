@@ -157,7 +157,7 @@ export function CatalogProductContext({
               {isVideoUrl(src) ? (
                 <video src={src} muted loop playsInline className="h-full w-full object-cover" />
               ) : (
-                <Image src={src} alt="" fill sizes="64px" className="object-cover" />
+                <Image src={src} alt="" fill sizes="64px" className="object-contain" />
               )}
             </button>
           ))}
@@ -206,7 +206,7 @@ export function CatalogProductContext({
                       : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <Image src={c.image} alt={c.title} fill sizes="36px" className="object-cover" />
+                  <Image src={c.image} alt={c.title} fill sizes="36px" className="object-contain" />
                 </button>
               ))}
             </div>
@@ -308,7 +308,7 @@ export default function CatalogProductDetail({
           alt={product.name}
           fill
           sizes="(min-width: 1024px) 36vw, 100vw"
-          className="object-cover"
+          className="object-contain"
           priority
         />
       )}

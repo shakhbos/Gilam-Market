@@ -49,7 +49,7 @@ export default function CartItemRow({
           alt={item.imageAlt}
           fill
           sizes="(min-width: 1024px) 273px, 30vw"
-          className="object-cover"
+          className="object-contain"
         />
       </div>
 
