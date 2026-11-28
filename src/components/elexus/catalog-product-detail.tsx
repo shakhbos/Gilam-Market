@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import Image from "next/image";
 
@@ -235,7 +235,19 @@ export default function CatalogProductDetail({
 }) {
   const otherModels = collection.products.filter((p) => p.id !== product.id);
   const [internalActiveImage, setInternalActiveImage] = useState(product.image);
-  const [selectedSize, setSelectedSize] = useState(collection.sizes[0]);
+  // Rang aniqlanmaganda — shu MODELning zaxirada bor o'lchamlari (`sizeCounts`,
+  // group-detail'dan); kolleksiya ro'yxatidagi umumiy `collection.sizes` boshqa
+  // modellarning o'lchamlarini ham o'z ichiga oladi — faqat zaxira fallback.
+  const modelSizes = useMemo(
+    () =>
+      Object.entries(collection.sizeCounts ?? {})
+        .filter(([, n]) => n > 0)
+        .map(([label]) => label)
+        .sort((a, b) => sizeAreaM2(a) - sizeAreaM2(b)),
+    [collection.sizeCounts],
+  );
+  const firstSize = modelSizes[0] ?? collection.sizes[0];
+  const [selectedSize, setSelectedSize] = useState(firstSize);
   const [quantity, setQuantity] = useState(1);
   const dispatch = useAppDispatch();
 
@@ -243,9 +255,9 @@ export default function CatalogProductDetail({
     setInternalActiveImage(product.image);
     // Boshqa model tanlanganda (embedded "Другие модели"dan) tanlov
     // o'sha modelning o'z sukut holatiga qaytadi.
-    setSelectedSize(collection.sizes[0]);
+    setSelectedSize(firstSize);
     setQuantity(1);
-  }, [product.id, product.image, collection.sizes]);
+  }, [product.id, product.image, firstSize]);
 
   const activeImage = embedded ? embeddedActiveImage ?? product.image : internalActiveImage;
 
@@ -253,7 +265,8 @@ export default function CatalogProductDetail({
   // o'ZINING aktiv zaxirali o'lchamlariga almashadi; aks holda (hali rang
   // tanlanmagan) butun guruh bo'yicha umumiy ro'yxat (2026-10-08).
   const activeColor = findColorForImage(product, activeImage);
-  const effectiveSizes = (activeColor?.sizes.map((s) => s.label) ?? collection.sizes) as readonly string[];
+  const effectiveSizes = (activeColor?.sizes.map((s) => s.label) ??
+    (modelSizes.length ? modelSizes : collection.sizes)) as readonly string[];
   // Savatga qo'shishda kerak bo'ladigan haqiqiy QrBase.id — faqat rang
   // aniqlangan bo'lsa mavjud (odatdagi holat, chunki birinchi rang default
   // aktiv — qarang yuqoridagi internalActiveImage boshlang'ich qiymati).
@@ -349,7 +362,7 @@ export default function CatalogProductDetail({
         style={{ fontFamily: "var(--font-inter-tight), Inter, sans-serif" }}
       >
         <span className="text-[16px] font-semibold uppercase">Добавить в корзину</span>
-        <span className="text-[16px] font-semibold">{formatSumElexus(totalPrice)} сум</span>
+        <span className="text-[16px] font-semibold">{formatSumElexus(totalPrice * quantity)} сум</span>
       </button>
 
       <div className="mt-[30px] flex flex-col gap-[9px] text-[14px] leading-[1.5] text-[#7E7C78]">
